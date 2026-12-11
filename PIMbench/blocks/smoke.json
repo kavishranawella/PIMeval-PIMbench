@@ -1,0 +1,5 @@
+[
+ {"id":"smoke_n2","height":8,"width":28,"channel_sequence":[64,64,64],"category":"validation"},
+ {"id":"smoke_n3","height":4,"width":6,"channel_sequence":[2,3,4,2],"category":"validation"},
+ {"id":"smoke_n4","height":4,"width":6,"channel_sequence":[2,3,4,3,2],"category":"validation"}
+]
