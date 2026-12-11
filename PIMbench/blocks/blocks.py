@@ -305,7 +305,8 @@ def main():
                                        source_hash=source_hash,runtime=runtime,atol=args.atol,rtol=args.rtol))
             row=dict(id=case['id'],backend=backend,mode=args.mode,signature=signature,case=case,
                      metadata=dict(revision=revision,source_sha256=source_hash,platform=platform.platform(),python=sys.version,
-                                   threads=args.threads,affinity='not set',batch_size=1,numpy=__import__('numpy').__version__,warmups=args.warmups,repetitions=args.repetitions,
+                                   threads=args.threads,affinity=dict(policy='inherited; runner does not set affinity',
+                                   allowed_cpus=sorted(os.sched_getaffinity(0)) if hasattr(os,'sched_getaffinity') else None),batch_size=1,numpy=__import__('numpy').__version__,warmups=args.warmups,repetitions=args.repetitions,
                                    argv=sys.argv,allocation_policy='activation allocation included; dataset, reference, weights, initialization and validation excluded',
                                    host_request_read_count=None,host_request_write_count=None))
             logpath=args.output/f"{case['id']}.{backend}.{args.mode}"

@@ -4,7 +4,7 @@
 #SBATCH --output=logs/pim-blocks/gpu-%j.out
 #SBATCH --partition=gpu
 #SBATCH --gres=gpu:1
-#SBATCH --time=02:00:00
+#SBATCH --time=06:00:00
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=32G
 #SBATCH --ntasks=1
@@ -14,8 +14,11 @@
 set -eo pipefail
 module purge
 module load miniforge
+
 source "$(conda info --base)/etc/profile.d/conda.sh"
-conda activate "${BLOCK_CONDA_ENV:-pim-blocks}"
+
+conda deactivate
+conda activate pim-blocks
 set -u
 
 # Submit from the repository root. Preserve Slurm's CUDA_VISIBLE_DEVICES.
