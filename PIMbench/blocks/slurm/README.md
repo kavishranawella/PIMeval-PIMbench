@@ -38,7 +38,7 @@ Do not submit all examples simultaneously against one checkout/data directory. E
 The shared launcher:
 
 - Disables user-site Python packages (`PYTHONNOUSERSITE=1`), preventing the ITK/user-package contamination encountered earlier.
-- Activates `${BLOCK_CONDA_ENV:-pim-blocks}` and uses its absolute `bin/python` for preflight, Slurm steps and summary checks (`-E -s` ignores inherited Python search-path overrides and user packages). Interpreter, prefix, search path and NumPy discovery diagnostics are saved before importing NumPy, so a failure remains diagnosable. Set `BLOCK_CONDA_ENV=/home/bue6zr/.conda/envs/pim-blocks` if name-based activation selects a different environment.
+- Deactivates the inherited conda environment first (matching the working GPU launcher), then activates `${BLOCK_CONDA_ENV:-pim-blocks}` and uses its absolute `bin/python` for preflight, Slurm steps and summary checks (`-E -s` ignores inherited Python search-path overrides and user packages). Interpreter, prefix, search path and NumPy discovery diagnostics are saved before importing NumPy, so a failure remains diagnosable. Set `BLOCK_CONDA_ENV=/home/bue6zr/.conda/envs/pim-blocks` if name-based activation selects a different environment.
 - Rebuilds the library and block binary on the compute node when PIM is selected. It preserves compiler output in `build.log`; no build is required for CPU-only or GPU-only runs.
 - Uses bank-level HBM2 by default, configurable through `BLOCK_PIM_CONFIG`.
 - Runs a complete functional smoke matrix before the primary suite and checks every requested workload/backend status and validation result. Unavailable, unsupported and OOM results fail the job.

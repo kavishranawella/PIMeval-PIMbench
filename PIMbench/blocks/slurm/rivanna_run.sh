@@ -5,6 +5,9 @@ requested_env="${BLOCK_CONDA_ENV:-pim-blocks}"
 module purge
 module load miniforge
 source "$(conda info --base)/etc/profile.d/conda.sh"
+# Match the working GPU launcher: clear inherited activation before selecting
+# the benchmark environment. Batch jobs may inherit conda state from submission.
+conda deactivate
 export PYTHONNOUSERSITE=1
 conda activate "$requested_env"
 set -u

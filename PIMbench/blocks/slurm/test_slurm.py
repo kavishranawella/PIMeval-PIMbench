@@ -47,7 +47,15 @@ class LauncherTests(unittest.TestCase):
             bin_dir.mkdir()
             profile = temp / 'etc/profile.d'
             profile.mkdir(parents=True)
-            (profile / 'conda.sh').write_text('conda() { export CONDA_PREFIX="$2"; }\n')
+            (profile / 'conda.sh').write_text('''conda() {
+    echo "conda $*" >> "$MOCK_ACTIONS"
+    if [[ "$1" == deactivate ]]; then
+        unset CONDA_PREFIX
+    else
+        export CONDA_PREFIX="$2"
+    fi
+}
+''')
             actions = temp / 'actions'
             def executable(name, body):
                 path = bin_dir / name
@@ -110,6 +118,7 @@ if args[0].endswith('blocks.py'):
         self.assertNotIn('CUDA unavailable', log)
         self.assertIn('--cpu-bind=cores', log)
         self.assertIn('python -E -s', log)
+        self.assertLess(log.index('conda deactivate'), log.index('conda activate'))
         self.assertNotIn('Wrong ambient Python invoked', proc.stderr)
 
     def test_cpu_only_has_no_build(self):
