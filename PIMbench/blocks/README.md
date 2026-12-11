@@ -9,7 +9,8 @@ From the repository root:
 ```sh
 conda env create -f PIMbench/blocks/environment.yml
 conda activate pim-blocks
-# Install the appropriate CUDA build of PyTorch on a CUDA machine.
+# Install PyTorch separately: see SERVER.md for the CUDA 12.4 server.
+# For CPU/macOS-only use: python -m pip install torch==2.6.0
 make -C libpimeval
 make -C PIMbench/blocks
 python -m unittest discover -s PIMbench/blocks -p 'test_*.py'

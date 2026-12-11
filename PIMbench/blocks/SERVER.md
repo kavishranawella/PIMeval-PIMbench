@@ -1,6 +1,6 @@
 # Preparing the GPU server
 
-Copy the checkout including the uncommitted `PIMbench/blocks/` source directory. A fresh clone alone will not contain these changes. Local `.out` files, conda environments and generated results are not portable build inputs; rebuild on the server. Transfer the actual dataset directories too if comparing against the proposed simulator's arrays.
+Use the checkout containing the block benchmark commit and any subsequent setup fixes. Local `.out` files, conda environments and generated results are not portable build inputs; rebuild on the server. Transfer the actual dataset directories too if comparing against the proposed simulator's arrays.
 
 Requirements: conda, a C++17 compiler supporting `_Float16` (for example a recent GCC), GNU make, NumPy, and CUDA-enabled PyTorch compatible with the server's NVIDIA driver. A separate CUDA toolkit is not needed by this runner when using a compatible prebuilt PyTorch package. The PIM simulator itself runs on the CPU.
 
@@ -9,6 +9,8 @@ From the repository root, on the server:
 ```sh
 conda env create -f PIMbench/blocks/environment.yml
 conda activate pim-blocks
+# For the server driver 550.163.01 (CUDA 12.4 support):
+python -m pip install "torch==2.6.0+cu124" --index-url https://download.pytorch.org/whl/cu124 --extra-index-url https://pypi.org/simple
 nvidia-smi
 python -c "import numpy, torch; print('NumPy:', numpy.__version__, 'PyTorch:', torch.__version__, 'CUDA build:', torch.version.cuda); assert torch.cuda.is_available(), 'Install a CUDA-enabled PyTorch build compatible with this server'; print(torch.cuda.get_device_name(0))"
 
@@ -23,7 +25,11 @@ python PIMbench/blocks/blocks.py --manifest PIMbench/blocks/smoke.json --backend
 python PIMbench/blocks/blocks.py --suite models --backend cpu gpu pim --warmups 2 --repetitions 5 --threads 1 --pim-config configs/taco/PIMeval_HBMBank_Rank1.cfg --output PIMbench/blocks/results/models-hbm2 --skip-completed
 ```
 
-If the PyTorch installation is CPU-only or incompatible, install the appropriate CUDA-enabled build into this same conda environment before proceeding. The preflight deliberately checks this; the runner will otherwise record GPU as unavailable.
+The environment file intentionally leaves PyTorch installation to this explicit driver-compatible step, rather than installing an unpinned newest CUDA build. PyTorch lists 2.6.0 wheels for CUDA 12.4 in its [official previous-version instructions](https://docs.pytorch.org/get-started/previous-versions/). The extra PyPI index supplies dependencies if they are absent from the CUDA wheel index; the exact `+cu124` pin selects the CUDA 12.4 torch wheel. This benchmark does not require torchvision or torchaudio.
+
+To repair an environment that already installed PyTorch 2.15.0+cu132, run `python -m pip uninstall -y torch`, then the pinned installation above. Do not alter the system driver just to run this baseline. If this environment also contains torchvision/torchaudio, their versions must be compatible with the pinned torch (or remove them if unused). Run `python -m pip check` afterward.
+
+Check GPU occupancy before measuring: the reported server had `VLLM::EngineCore` occupying 23,798 MiB of its 24,564 MiB. A utilization reading of 0% does not free that memory or guarantee an idle measurement interval. Arrange with the process owner/administrator for an exclusive GPU allocation or select another free GPU; do not terminate another user's process. CPU and PIM runs are independent of CUDA availability, though other host workloads can still affect their measured host times.
 
 Select a physical GPU with `CUDA_VISIBLE_DEVICES` if required by the server scheduler. Run inside the allocated job or a persistent session, and do not run multiple sweep processes into the same output directory. Backend selection is independent: substitute `--backend cpu`, `--backend gpu`, or `--backend pim` to run separate jobs. Use separate output directories for those jobs.
 
