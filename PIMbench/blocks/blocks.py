@@ -189,7 +189,7 @@ def pim_run(case,path,x,weights,args,expected):
     import numpy as np
     binary=HERE/'pim_block.out'
     if not binary.exists():return dict(status='unavailable',reason='Run make -C PIMbench/blocks first')
-    if binary.stat().st_mtime < max((HERE/'pim_block.cpp').stat().st_mtime,(ROOT/'libpimeval/lib/libpimeval.a').stat().st_mtime):
+    if binary.stat().st_mtime < max((HERE/'pim_block.cpp').stat().st_mtime,(HERE/'fp16_round.h').stat().st_mtime,(ROOT/'libpimeval/lib/libpimeval.a').stat().st_mtime):
         return dict(status='unavailable',reason='PIM executable is stale; run make -C PIMbench/blocks')
     prep_start=time.perf_counter()
     x.astype(np.float32).tofile(path/'input.bin')
@@ -297,7 +297,7 @@ def main():
     pim_config_contents=pim_cfg.read_text() if 'pim' in args.backend else None
     match=re.search(r'memory_config_file\s*=\s*(\S+)',pim_config_contents or '')
     pim_memory_contents=(pim_cfg.resolve().parent/match.group(1)).read_text() if match else None
-    source_hash=fingerprint([(f.name,hashlib.sha256(f.read_bytes()).hexdigest()) for f in [Path(__file__),HERE/'pim_block.cpp',HERE/'pim_block.out',ROOT/'libpimeval/lib/libpimeval.a'] if f.exists()])
+    source_hash=fingerprint([(f.name,hashlib.sha256(f.read_bytes()).hexdigest()) for f in [Path(__file__),HERE/'pim_block.cpp',HERE/'fp16_round.h',HERE/'pim_block.out',ROOT/'libpimeval/lib/libpimeval.a'] if f.exists()])
     for case in cases:
         for backend in args.backend:
             signature=fingerprint(dict(case=case,backend=backend,threads=args.threads,tile=args.tile,

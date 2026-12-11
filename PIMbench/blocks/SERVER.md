@@ -2,7 +2,7 @@
 
 Use the checkout containing the block benchmark commit and any subsequent setup fixes. Local `.out` files, conda environments and generated results are not portable build inputs; rebuild on the server. Transfer the actual dataset directories too if comparing against the proposed simulator's arrays.
 
-Requirements: conda, a C++17 compiler supporting `_Float16` (for example a recent GCC), GNU make, NumPy, and CUDA-enabled PyTorch compatible with the server's NVIDIA driver. A separate CUDA toolkit is not needed by this runner when using a compatible prebuilt PyTorch package. The PIM simulator itself runs on the CPU.
+Requirements: conda, a C++17 compiler, GNU make, NumPy, and CUDA-enabled PyTorch compatible with the server's NVIDIA driver. A separate CUDA toolkit is not needed by this runner when using a compatible prebuilt PyTorch package. The PIM simulator itself runs on the CPU.
 
 From the repository root, on the server:
 

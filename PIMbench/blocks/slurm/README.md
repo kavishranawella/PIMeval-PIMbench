@@ -33,7 +33,7 @@ sbatch --export=ALL,SMOKE_ONLY=0,BLOCK_BACKENDS=cpu PIMbench/blocks/slurm/rivann
 sbatch --export=ALL,SMOKE_ONLY=0 PIMbench/blocks/slurm/rivanna_all.sbatch
 ```
 
-Do not submit all examples simultaneously against one checkout/data directory. Each is an alternative experiment. The CPU/PIM launcher needs no CUDA device or `nvidia-smi`. CPU requires PyTorch; PIM-only needs NumPy and the C++ build toolchain. PIM builds use `g++`/`make` visible after module initialization. If the cluster default compiler cannot compile C++17 and `_Float16`, load a suitable compiler module in `rivanna_run.sh` before the build.
+Do not submit all examples simultaneously against one checkout/data directory. Each is an alternative experiment. The CPU/PIM launcher needs no CUDA device or `nvidia-smi`. CPU requires PyTorch; PIM-only needs NumPy and the C++ build toolchain. PIM builds use `g++`/`make` visible after module initialization. If the cluster default compiler cannot compile C++17, load a suitable compiler module in `rivanna_run.sh` before the build. Native `_Float16` is not required: stage-boundary rounding uses portable IEEE binary16 conversion, with its host cost included.
 
 The shared launcher:
 

@@ -1,5 +1,6 @@
 // Host-assisted explicit im2col baseline. FP32 PIM arithmetic, FP16 stage rounding.
 #include "libpimeval.h"
+#include "fp16_round.h"
 #include <algorithm>
 #include <chrono>
 #include <cstring>
@@ -56,7 +57,7 @@ int main(int argc,char**argv){try{
  check(pimBroadcastFP(acc,0));
  for(int j=0;j<k;j++){uint32_t bits;float val=weights[l][o*k+j];memcpy(&bits,&val,4);check(pimMulScalar(obj[j],tmp,bits));check(pimAdd(acc,tmp,acc));}
  check(pimCopyDeviceToHost(acc,out.data()));d2h+=len*4;dcalls++;intermediate+=len*4;
- t=Clock::now();for(int j=0;j<len;j++)y[o*sp+start+j]=float((_Float16)max(0.f,out[j]));host+=ms(t);
+ t=Clock::now();for(int j=0;j<len;j++)y[o*sp+start+j]=blockbench::roundToFP16(max(0.f,out[j]));host+=ms(t);
  }
  for(int id:obj){
    check(pimFree(id));
