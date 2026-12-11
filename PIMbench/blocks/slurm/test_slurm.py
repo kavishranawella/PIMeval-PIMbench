@@ -2,6 +2,7 @@
 import importlib.util
 import json
 import os
+import shutil
 from pathlib import Path
 import subprocess
 import sys
@@ -62,6 +63,8 @@ from pathlib import Path
 args = sys.argv[1:]
 with open(os.environ['MOCK_ACTIONS'], 'a') as f:
     f.write('python ' + ' '.join(args) + '\n')
+while args and args[0] in ('-E', '-s'):
+    args.pop(0)
 if args[0].endswith('check_summary.py'):
     os.execv(sys.executable, [sys.executable, *args])
 if args[0].endswith('blocks.py'):
@@ -78,13 +81,18 @@ if args[0].endswith('blocks.py'):
         rows = [dict(id=c['id'], backend=b, mode=mode, status=os.environ.get('MOCK_STATUS', 'passed'), validation=dict(passed=True, pooling_exact=True)) for c in cases for b in backends]
         (output/'summary.json').write_text(json.dumps(rows))
 ''')
+            env_prefix = temp / 'pim-env'
+            (env_prefix / 'bin').mkdir(parents=True)
+            shutil.copy2(bin_dir / 'python', env_prefix / 'bin/python')
+            # An ambient Python must never be used by the launcher.
+            executable('python', '#!/bin/sh\necho "Wrong ambient Python invoked" >&2\nexit 99\n')
             env = dict(os.environ, PATH=str(bin_dir)+os.pathsep+os.environ['PATH'],
                        MOCK_BASE=str(temp), MOCK_ACTIONS=str(actions), MOCK_STATUS=status,
                        BLOCK_BACKENDS=backends, SLURM_SUBMIT_DIR=str(ROOT),
                        SLURM_CPUS_PER_TASK='4', SLURM_JOB_ID='123',
                        BLOCK_OUTPUT_ROOT=str(temp/'results'), BLOCK_THREADS=threads,
                        BLOCK_PIM_THREADS='4', SMOKE_ONLY='1' if smoke else '0',
-                       BLOCK_CONDA_ENV='/mock/pim-blocks')
+                       BLOCK_CONDA_ENV=str(env_prefix))
             proc = subprocess.run(['bash', '-c', 'module() { :; }; source "$1"',
                                    'test', str(HERE/'rivanna_run.sh')],
                                   env=env, text=True, capture_output=True)
@@ -101,6 +109,8 @@ if args[0].endswith('blocks.py'):
         self.assertNotIn('nvidia-smi', log)
         self.assertNotIn('CUDA unavailable', log)
         self.assertIn('--cpu-bind=cores', log)
+        self.assertIn('python -E -s', log)
+        self.assertNotIn('Wrong ambient Python invoked', proc.stderr)
 
     def test_cpu_only_has_no_build(self):
         proc, log, summaries = self.run_mock('cpu')
