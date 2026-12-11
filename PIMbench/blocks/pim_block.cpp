@@ -31,7 +31,17 @@ int main(int argc,char**argv){try{
  // Allocate one lowered tile only; reuse it for all output channels.
  while(true){obj.clear();int first=pimAlloc(PIM_ALLOC_AUTO,len,PIM_FP32);if(first>=0)obj.push_back(first);
  if(first>=0)for(int j=1;j<k+2;j++){int id=pimAllocAssociated(first,PIM_FP32);if(id<0)break;obj.push_back(id);}
- if((int)obj.size()==k+2)break;for(int id:obj)pimFree(id);len/=2;if(!len)throw bad_alloc();}
+ if((int)obj.size()==k+2){
+   break;
+ }
+ for(int id:obj){
+   pimFree(id);
+ }
+ len/=2;
+ if(!len){
+   throw bad_alloc();
+ }
+ }
  auto t=Clock::now(); vector<float> col(size_t(k)*len,0);
  for(int c=0;c<cs[l];c++)for(int a=0;a<3;a++)for(int b=0;b<3;b++)for(int j=0;j<len;j++){
  int pos=start+j,r=pos/w+a-1,s=pos%w+b-1;
@@ -48,7 +58,10 @@ int main(int argc,char**argv){try{
  check(pimCopyDeviceToHost(acc,out.data()));d2h+=len*4;dcalls++;intermediate+=len*4;
  t=Clock::now();for(int j=0;j<len;j++)y[o*sp+start+j]=float((_Float16)max(0.f,out[j]));host+=ms(t);
  }
- for(int id:obj)check(pimFree(id));start+=len;
+ for(int id:obj){
+   check(pimFree(id));
+ }
+ start+=len;
  }
  x.swap(y);if(capture){auto ioStart=Clock::now();write(d+"/actual_"+to_string(l)+".bin",x);ioMs+=ms(ioStart);}
  }
