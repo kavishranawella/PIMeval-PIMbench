@@ -49,3 +49,16 @@ Every convolution follows:
 This follows the existing host-assisted im2col/readback pattern, but the runner does **not** directly call the old VGG `conv2`: that INT32 helper's weight representation cannot express these independent OIHW tensors. PIM ReLU/pooling utilities are also not used in this runner; those stages are timed on the host. Weights are scalar operands to native PIM commands, with no separately modeled bulk weight-upload bus. These choices are recorded in results and must remain visible in comparisons.
 
 The framework is prepared for the server; CUDA execution and the newly selected HBM2 configuration still require the server smoke test. Earlier local validation used the DDR4 bank-level config. Do not reuse those latency numbers as HBM2 results. Rebuilds/configuration changes invalidate previous functional/resume signatures.
+
+## Older Linux linker requirements
+
+The block Makefile passes `-pthread` and adds `-lstdc++fs` when the selected compiler provides that archive. GCC 8 requires this separate filesystem library. Missing flags cause unresolved `pthread_create` or `std::filesystem` symbols even when the library itself compiles successfully.
+
+For an older checkout, a temporary workaround on the affected Linux server is:
+
+```sh
+export LDFLAGS="-pthread -lstdc++fs"
+make -B -C PIMbench/blocks perf
+```
+
+`sbatch --export=ALL,...` also carries this exported workaround into the automatic job build. The updated Makefile needs no workaround. Keep library and block builds on the same compiler; load the same compiler module inside the job if you change it. No benchmark timing or arithmetic is changed by these link flags.
